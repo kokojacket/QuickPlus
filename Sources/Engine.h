@@ -1,0 +1,11 @@
+void *playerCreate(int silent,int startPaused);
+void playerClose(void *state);
+int playFile(void *state,const char *path);
+int frame(void *state,int w,int h,void *pixels,int force);
+double number(void *state,const char *key);
+void change(void *state,const char *key,double value);
+int failed(void *state);
+int setPaused(void *state,int value);
+int ready(void *state,int force);
+void clearLoop(void *state);
+void drainFrame(void *state);

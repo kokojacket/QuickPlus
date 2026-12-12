@@ -1,0 +1,16 @@
+.DS_Store
+.build/
+Runtime/
+*.app/
+*.dylib
+*.o
+*.log
+*.mov
+*.mp4
+*.mkv
+*.webm
+*.xcuserstate
+xcuserdata/
+.env
+.env.*
+__pycache__/
