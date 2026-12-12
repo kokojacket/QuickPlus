@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="base" x1="0" y1="0" x2="0.90" y2="1">
+  <stop stop-color="#6247eb"/><stop offset=".52" stop-color="#302695"/><stop offset="1" stop-color="#100f46"/>
+ </linearGradient>
+ <linearGradient id="ring" x1="0" y1="0" x2=".7" y2="1">
+  <stop stop-color="#fff"/><stop offset=".45" stop-color="#d7e8ff"/><stop offset="1" stop-color="#899dff"/>
+ </linearGradient>
+</defs>
+<rect x="100" y="108" width="824" height="824" rx="185" fill="#100c4b" opacity=".23"/>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#base)"/>
+<rect x="104" y="104" width="816" height="816" rx="181" stroke="#ffffff" stroke-opacity=".27" stroke-width="6" fill="none"/>
+<path d="M722 461 A225 225 0 1 1 554 280" fill="none" stroke="#151247" stroke-width="95" stroke-linecap="round" opacity=".33" transform="translate(0 18)"/>
+<path d="M640 641 L746 747" stroke="#9aaaff" stroke-width="91" stroke-linecap="round"/>
+<path d="M722 461 A225 225 0 1 1 554 280" fill="none" stroke="url(#ring)" stroke-width="89" stroke-linecap="round"/>
+<path d="M445 415 Q445 386 472 401 L605 480 Q633 497 605 515 L472 596 Q445 611 445 582 Z" fill="#fff"/>
+<path d="M711 233 V363 M646 298 H776" stroke="#65ffdb" stroke-width="54" stroke-linecap="round"/>
+</svg>

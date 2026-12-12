@@ -1,0 +1,4 @@
+"NSAppleEventsUsageDescription" = "读取访达当前选中的视频，以便按空格预览。";
+"NSDownloadsFolderUsageDescription" = "预览下载文件夹中选中的视频，并为可见视频补齐缩略图。";
+"NSDocumentsFolderUsageDescription" = "预览文稿文件夹中选中的视频，并为可见视频补齐缩略图。";
+"NSDesktopFolderUsageDescription" = "预览桌面上选中的视频，并为可见视频补齐缩略图。";

@@ -2,6 +2,27 @@
 
 Build the app with `./build.sh` on an Apple Silicon Mac. The output stays in `.build`. Quit any other running copy before trying Finder shortcuts.
 
+## Build locally
+
+Use the Xcode command line tools, Python 3 and a compatible libmpv distribution. The default developer build imports the runtime from a local IINA installation in Applications (tested with 1.4.4).
+
+```bash
+git clone https://github.com/kokojacket/QuickPlus.git
+cd QuickPlus
+./build.sh
+./verify.sh
+open .build/QuickPlus.app
+```
+
+To build with the release runtime, extract [MediaSources](https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-0.7.0-MediaSources.tar.gz), follow its README, then set `MPV_FRAMEWORKS` to the absolute path of `MediaSources/prefix/lib` and `MEDIA_NOTICES` to `MediaSources/Notices` before running the commands above. The archive includes the original tarballs and checksums for the [build recipe](Scripts/Release/build-media.sh). Use a fresh source directory for each build.
+
+The app is ad hoc signed. Rebuilding may require granting Accessibility access again. To create the drag-and-drop disk image after building the release variant, use dmgbuild 1.6.5 from the repository root:
+
+```bash
+dmgbuild -s Scripts/Release/dmg.py QuickPlus .build/QuickPlus.dmg
+hdiutil verify .build/QuickPlus.dmg
+```
+
 ## Source map
 
 | Path | Responsibility |

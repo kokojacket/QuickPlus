@@ -29,9 +29,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   let image = VideoImage()
   let seek = Track(value: 0, minValue: 0, maxValue: 1, target: nil, action: nil)
   let volume = Track(value: 100, minValue: 0, maxValue: 100, target: nil, action: nil)
-  let pause = NSButton(title: "暂停", target: nil, action: nil)
+  let pause = NSButton(title: tr("pause"), target: nil, action: nil)
   let time = NSTextField(labelWithString: "00:00")
-  let permission = NSMenuItem(title: "启用访达空格预览…", action: #selector(enable), keyEquivalent: "")
+  let permission = NSMenuItem(title: tr("enable"), action: #selector(enable), keyEquivalent: "")
   var allVideos: Bool { UserDefaults.standard.bool(forKey: "allVideos") }
   let root = Surface()
   let titleLabel = NSTextField(labelWithString: "")
@@ -92,8 +92,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     image.layer?.backgroundColor = NSColor.black.cgColor
     image.imageScaling = .scaleProportionallyUpOrDown
     root.addSubview(header)
-    button(dismissButton, header, "x", #selector(doClose), "关闭", 12)
-    button(fullscreen, header, "maximize-2", #selector(full), "全屏", 9)
+    button(dismissButton, header, "x", #selector(doClose), tr("close"), 12)
+    button(fullscreen, header, "maximize-2", #selector(full), tr("full"), 9)
     for item in [dismissButton, fullscreen] {
       item.wantsLayer = true
       item.layer?.backgroundColor = NSColor(white: 0.22, alpha: 1).cgColor
@@ -105,9 +105,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     titleLabel.lineBreakMode = .byTruncatingMiddle
     titleLabel.maximumNumberOfLines = 1
     header.addSubview(titleLabel)
-    button(clips, header, "film", #selector(loopMenu), "片段循环", 16)
-    button(rotate, header, "rotate-ccw-square", #selector(turn), "向左旋转预览", 16)
-    button(share, header, "share", #selector(shareFile), "共享", 16)
+    button(clips, header, "film", #selector(loopMenu), tr("loop"), 16)
+    button(rotate, header, "rotate-ccw-square", #selector(turn), tr("rotate"), 16)
+    button(share, header, "share", #selector(shareFile), tr("share"), 16)
     openButton.target = self
     openButton.action = #selector(openDefault)
     openButton.refusesFirstResponder = true
@@ -132,9 +132,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       view.alphaValue = 0
       root.addSubview(view)
     }
-    button(pause, lower, "pause", #selector(toggle), "播放或暂停", 16)
-    button(back, lower, "rotate-ccw", #selector(jump(_:)), "后退 15 秒", 19)
-    button(forward, lower, "rotate-cw", #selector(jump(_:)), "前进 15 秒", 19)
+    button(pause, lower, "pause", #selector(toggle), tr("playPause"), 16)
+    button(back, lower, "rotate-ccw", #selector(jump(_:)), tr("back"), 19)
+    button(forward, lower, "rotate-cw", #selector(jump(_:)), tr("next"), 19)
     for (button, label) in [(back, backText), (forward, forwardText)] {
       label.font = .systemFont(ofSize: 8, weight: .medium)
       label.alignment = .center
@@ -142,8 +142,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       label.isEnabled = false
       button.addSubview(label)
     }
-    button(speed, lower, "gauge", #selector(speedMenu), "播放速度", 19)
-    button(audio, upper, "volume-2", #selector(mute), "静音", 18)
+    button(speed, lower, "gauge", #selector(speedMenu), tr("speed"), 19)
+    button(audio, upper, "volume-2", #selector(mute), tr("mute"), 18)
     for label in [time, duration] {
       label.alignment = .center
       label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
@@ -281,7 +281,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
   @objc func loopMenu() {
     let menu = NSMenu()
-    for (index, title) in ["设为循环起点", "设为循环终点", "取消循环"].enumerated() {
+    for (index, title) in [tr("pointA"), tr("pointB"), tr("clear")].enumerated() {
       let item = menu.addItem(withTitle: title, action: #selector(setLoop), keyEquivalent: "")
       item.target = self
       item.tag = index
@@ -310,13 +310,13 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     status.menu = menu
     menu.addItem(permission)
     let all = menu.addItem(
-      withTitle: "所有视频均使用增强预览", action: #selector(toggleAll), keyEquivalent: "")
+      withTitle: tr("all"), action: #selector(toggleAll), keyEquivalent: "")
     all.state = allVideos ? .on : .off
     covers = Covers()
     covers.start(menu: menu)
-    menu.addItem(withTitle: "打开视频…", action: #selector(choose), keyEquivalent: "o")
+    menu.addItem(withTitle: tr("open"), action: #selector(choose), keyEquivalent: "o")
     menu.addItem(.separator())
-    menu.addItem(withTitle: "退出 QuickPlus", action: #selector(quit), keyEquivalent: "q")
+    menu.addItem(withTitle: tr("quit"), action: #selector(quit), keyEquivalent: "q")
     for item in menu.items where item.target == nil { item.target = self }
     window.isReleasedWhenClosed = false
     window.delegate = self

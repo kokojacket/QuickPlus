@@ -4,8 +4,14 @@
 <key>CFBundleName</key><string>QuickPlus</string>
 <key>CFBundleIdentifier</key><string>io.github.kokojacket.QuickPlus</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>6</string>
-<key>CFBundleShortVersionString</key><string>0.6</string>
+<key>CFBundleVersion</key><string>7</string>
+<key>CFBundleShortVersionString</key><string>0.7.0</string>
 <key>LSUIElement</key><true/>
-<key>NSAppleEventsUsageDescription</key><string>读取访达当前选中的视频，以便按空格预览。</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleIconFile</key><string>QuickPlus.icns</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSAppleEventsUsageDescription</key><string>QuickPlus reads the selected file in Finder so you can preview it with the space bar.</string>
+<key>NSDownloadsFolderUsageDescription</key><string>Preview selected videos and generate missing thumbnails for visible files in Downloads.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Preview selected videos and generate missing thumbnails for visible files in Documents.</string>
+<key>NSDesktopFolderUsageDescription</key><string>Preview selected videos and generate missing thumbnails for visible files on your desktop.</string>
 </dict></plist>

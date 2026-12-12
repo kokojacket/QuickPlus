@@ -3,9 +3,9 @@ import Cocoa
 @MainActor
 final class Covers: NSObject {
   let setting = "coversDisabled"
-  let toggle = NSMenuItem(title: "浏览时补齐视频缩略图", action: #selector(enableCovers), keyEquivalent: "")
+  let toggle = NSMenuItem(title: tr("fill"), action: #selector(enableCovers), keyEquivalent: "")
   let undo = NSMenuItem(
-    title: "停止生成并移除 QuickPlus 缩略图", action: #selector(removeCovers), keyEquivalent: "")
+    title: tr("undo"), action: #selector(removeCovers), keyEquivalent: "")
   private var enabled = true
   private var busy = false
   private var restoring = false
@@ -159,8 +159,8 @@ final class Covers: NSObject {
       restoring = false
       if skipped > 0 {
         let alert = NSAlert()
-        alert.messageText = "已跳过 \(skipped) 个文件"
-        alert.informativeText = "文件无法访问或图标已更改，已保留现有图标。"
+        alert.messageText = String(format: tr("skipped"), skipped)
+        alert.informativeText = tr("kept")
         alert.runModal()
       }
     }

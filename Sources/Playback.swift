@@ -14,7 +14,7 @@ extension Controller {
       directSwitch || window.isVisible || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
       ? 0 : 0.105
     guard let p = playerCreate(0, 1) else {
-      window.title = "无法启动播放器"
+      window.title = tr("start")
       fit(1.5)
       return
     }
@@ -22,7 +22,7 @@ extension Controller {
     waitingForStart = true
     adjust()
     guard playFile(p, url.path) >= 0 else {
-      window.title = "无法打开视频"
+      window.title = tr("openError")
       stop()
       fit(1.5)
       return
@@ -31,8 +31,7 @@ extension Controller {
     let app =
       NSWorkspace.shared.urlForApplication(toOpen: url)?.deletingPathExtension().lastPathComponent
       ?? ""
-    let ja = Locale.preferredLanguages.first?.hasPrefix("ja") == true
-    openButton.title = ja ? "“\(app)” で開く" : "用“\(app)”打开"
+    openButton.title = String(format: tr("openWith"), app)
     openButton.isHidden = app.isEmpty
     rotation = 0
     paused = false
@@ -53,7 +52,7 @@ extension Controller {
   func draw() {
     guard let p = player else { return }
     if failed(p) != 0 {
-      window.title = "无法播放此视频"
+      window.title = tr("playError")
       stop()
       fit(1.5)
       return

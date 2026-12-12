@@ -223,7 +223,7 @@ extension Controller {
     var error: NSDictionary?
     let name = NSAppleScript(source: source)?.executeAndReturnError(&error).stringValue
     if error?["NSAppleScriptErrorNumber"] as? Int == -1743 {
-      permission.title = "请在「自动化」中允许控制访达"
+      permission.title = tr("automation")
       return nil
     }
     guard let name, !name.isEmpty else { return nil }
@@ -247,7 +247,7 @@ extension Controller {
     tap = port
     CFRunLoopAddSource(
       CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
-    permission.title = "检查访达访问权限…"
+    permission.title = tr("check")
   }
   func intercept(_ event: CGEvent) -> Bool {
     let key = event.getIntegerValueField(.keyboardEventKeycode)
