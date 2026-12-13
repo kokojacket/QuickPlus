@@ -4,14 +4,14 @@
 <key>CFBundleName</key><string>QuickPlus</string>
 <key>CFBundleIdentifier</key><string>io.github.kokojacket.QuickPlus</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>13</string>
-<key>CFBundleShortVersionString</key><string>0.8.4</string>
+<key>CFBundleVersion</key><string>14</string>
+<key>CFBundleShortVersionString</key><string>0.9.0</string>
 <key>LSUIElement</key><true/>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleIconFile</key><string>QuickPlus.icns</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSAppleEventsUsageDescription</key><string>QuickPlus reads the selected file in Finder so you can preview it with the space bar.</string>
-<key>NSDownloadsFolderUsageDescription</key><string>Preview selected videos and generate missing thumbnails for visible files in Downloads.</string>
-<key>NSDocumentsFolderUsageDescription</key><string>Preview selected videos and generate missing thumbnails for visible files in Documents.</string>
-<key>NSDesktopFolderUsageDescription</key><string>Preview selected videos and generate missing thumbnails for visible files on your desktop.</string>
+<key>NSDownloadsFolderUsageDescription</key><string>Preview selected video and audio files and generate missing thumbnails for visible files in Downloads.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Preview selected video and audio files and generate missing thumbnails for visible files in Documents.</string>
+<key>NSDesktopFolderUsageDescription</key><string>Preview selected video and audio files and generate missing thumbnails for visible files on your desktop.</string>
 </dict></plist>

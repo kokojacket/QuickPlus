@@ -8,7 +8,13 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var covers: Covers!
   var status: NSStatusItem!
   var tap: CFMachPort?
-  var player: UnsafeMutableRawPointer?
+  var session: PlaybackSession?
+  var player: UnsafeMutableRawPointer? { session?.raw }
+  var sessionID = 0
+  var scrubbing = ScrubState()
+  let infoCard = PlaybackCard()
+  var playbackDetail = ""
+  var audioOnly = false
   var timer: Timer?
   var file: URL?
   var pending = false
@@ -19,13 +25,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var transition = 0
   var paused = false
   // The playback clock stays stopped while the opening snapshot is on screen.
-  // The render timer owns the deadline so a closed or replaced player cannot resume.
   var presentedFrame = false
   var waitingForStart = false
-  var resumeAt: CFTimeInterval?
-  var firstFrameDelay: CFTimeInterval = 0
   var force = true
   var tick = 0
+  var presentWindow: (NSWindow) -> Void = { window in
+    window.makeKeyAndOrderFront(nil)
+    NSApp.activate(ignoringOtherApps: true)
+  }
   let window = PreviewWindow(
     contentRect: NSRect(x: 0, y: 0, width: 820, height: 550),
     styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered,
@@ -54,6 +61,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var hideTimer: Timer?
   var rotation = 0
   var oldVolume = 100.0
+  private var muted = false
   var rate = 1.0
   let back = NSButton(), forward = NSButton()
   let backText = NSTextField(labelWithString: "15"),
@@ -99,6 +107,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     image.layer?.masksToBounds = true
     image.layer?.backgroundColor = NSColor.black.cgColor
     image.imageScaling = .scaleProportionallyUpOrDown
+    root.addSubview(infoCard)
     root.addSubview(header)
     button(dismissButton, header, "x", #selector(doClose), "close", 12)
     button(fullscreen, header, "maximize-2", #selector(full), "full", 9)
@@ -166,6 +175,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       slider.isContinuous = true
     }
     seek.action = #selector(scrub)
+    seek.onBegin = { [weak self] in
+      guard let self else { return }
+      self.scrubbing.begin()
+    }
+    seek.onEnd = { [weak self] in self?.finishScrub() }
     volume.action = #selector(adjust)
     arrange()
   }
@@ -180,6 +194,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     root.layer?.borderWidth = isFull ? 0 : 1
     image.frame = isFull ? root.bounds : NSRect(x: 6, y: 6, width: w - 12, height: h - 44)
     image.layer?.cornerRadius = isFull ? 0 : 14
+    infoCard.frame = image.frame
+    rotate.isHidden = audioOnly || playbackError != nil
+    fullscreen.isHidden = audioOnly && !isFull
+    clips.isHidden = playbackError != nil
     header.isHidden = isFull
     header.frame = NSRect(x: 0, y: h - 38, width: w, height: 38)
     dismissButton.frame = NSRect(x: 12, y: 13, width: 12, height: 12)
@@ -189,8 +207,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     openButton.frame = NSRect(x: left, y: 7, width: width, height: 24)
     share.frame = NSRect(x: left - 36, y: 6, width: 25, height: 26)
     rotate.frame = NSRect(x: left - 76, y: 6, width: 25, height: 26)
-    clips.frame = NSRect(x: left - 117, y: 6, width: 26, height: 26)
-    titleLabel.frame = NSRect(x: 51, y: 10, width: max(40, left - 175), height: 18)
+    clips.frame = NSRect(x: left - (rotate.isHidden ? 76 : 117), y: 6, width: 26, height: 26)
+    let labelStart: CGFloat = fullscreen.isHidden ? 34 : 51
+    titleLabel.frame = NSRect(
+      x: labelStart, y: 10, width: max(40, clips.frame.minX - labelStart - 7), height: 18)
     let bar = min(748, w - 24)
     let wide = bar >= 625
     back.isHidden = !wide
@@ -209,7 +229,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     speed.frame = NSRect(x: bar - 41, y: 5, width: 28, height: 26)
   }
   func reveal() {
-    guard !closing && window.isVisible else { return }
+    guard !closing && window.isVisible && playbackError == nil else { return }
     if lower.alphaValue < 1 {
       NSAnimationContext.runAnimationGroup { context in
         context.duration = 0.12
@@ -221,6 +241,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
   func scheduleHide(_ delay: TimeInterval) {
     hideTimer?.invalidate()
+    guard !audioOnly else { return }
     hideTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
       guard let self else { return }
       let mouse = self.window.mouseLocationOutsideOfEventStream
@@ -235,18 +256,20 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   @objc func doClose() { dismiss() }
   @objc func jump(_ sender: NSButton) {
     guard let p = player else { return }
-    change(
-      p, "time-pos",
-      min(seek.maxValue, max(0, number(p, "time-pos") + (sender === back ? -15 : 15))))
+    let target = min(seek.maxValue, max(0, number(p, "time-pos") + (sender === back ? -15 : 15)))
+    _ = seekTo(p, target, 1)
     reveal()
   }
-  @objc func full() { window.toggleFullScreen(nil) }
+  @objc func full() {
+    if isFull || !audioOnly { window.toggleFullScreen(nil) }
+  }
   @objc func turn() {
     guard let p = player else { return }
     rotation = (rotation + 270) % 360
     change(p, "video-rotate", Double(rotation))
+    let id = sessionID
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-      if self.player == p && !self.closing { self.needsFit = true }
+      if self.sessionID == id && !self.closing { self.needsFit = true }
     }
   }
   @objc func shareFile() {
@@ -294,6 +317,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       item.target = self
       item.tag = index
     }
+    appendTrackMenus(to: menu)
     menu.popUp(positioning: nil, at: .zero, in: clips)
   }
   @objc func setLoop(_ item: NSMenuItem) {
@@ -349,34 +373,54 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     NSApp.activate(ignoringOtherApps: true)
     let panel = NSOpenPanel()
     panel.canChooseDirectories = false
-    if panel.runModal() == .OK, let url = panel.url, Video().accepts(url) { show(url) }
+    if panel.runModal() == .OK, let url = panel.url,
+      Video().accepts(url) || Audio().accepts(url)
+    {
+      endFollowing()
+      pending = false
+      show(url)
+    }
   }
   @objc func toggle() {
     guard let p = player else { return }
-    if number(p, "eof-reached") > 0 { change(p, "time-pos", 0) }
+    if number(p, "eof-reached") > 0 { _ = seekTo(p, 0, 1) }
     let next = !paused
     guard setPaused(p, next ? 1 : 0) >= 0 else { return }
     waitingForStart = false
-    resumeAt = nil
     paused = next
+    schedulePlaybackTimer()
     pause.image = symbol(paused ? "play" : "pause", 16)
     reveal()
   }
-  @objc func scrub() { if let p = player { change(p, "time-pos", seek.doubleValue) } }
+  @objc func scrub() {
+    guard let p = player else { return }
+    if seek.isTrackingMouse {
+      scrubbing.update(seek.doubleValue)
+      time.stringValue = clock(seek.doubleValue)
+    } else {
+      _ = seekTo(p, seek.doubleValue, 1)
+    }
+  }
+  func finishScrub() {
+    guard let p = player, let target = scrubbing.end() else { return }
+    _ = seekTo(p, target, 1)
+  }
   @objc func adjust() {
-    audio.image = symbol(volume.doubleValue == 0 ? "volume-x" : "volume-2")
+    if muted != (volume.doubleValue == 0) {
+      muted = volume.doubleValue == 0
+      audio.image = symbol(muted ? "volume-x" : "volume-2")
+    }
     if let p = player { change(p, "volume", volume.doubleValue) }
   }
   func stop() {
     waitingForStart = false
-    resumeAt = nil
     hideTimer?.invalidate()
     timer?.invalidate()
     timer = nil
-    if let p = player {
-      playerClose(p)
-      player = nil
-    }
+    sessionID &+= 1
+    scrubbing = ScrubState()
+    if let p = player { _ = setPaused(p, 1) }
+    session = nil
     image.image = nil
   }
   func windowShouldClose(_ sender: NSWindow) -> Bool {

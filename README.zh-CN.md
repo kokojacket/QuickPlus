@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/QuickPlus.png" width="104" alt="QuickPlus"></p>
 <h1 align="center">QuickPlus</h1>
-<p align="center">在访达里按空格，预览更多视频，包括 VP9 编码的 MP4。</p>
+<p align="center">在访达里按空格，预览更多视频和音频。</p>
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
 <p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/latest"><strong>下载最新版 QuickPlus · Apple 芯片版</strong></a></p>
@@ -9,7 +9,7 @@
 
 <p align="center"><a href="https://github.com/kokojacket/QuickPlus/raw/refs/heads/main/docs/media/QuickPlus-Demo.mp4">下载有声版 · 20 秒 · 1080p MP4</a></p>
 
-QuickPlus 常驻 macOS 菜单栏。系统能播放的视频默认由原生快速查看打开，其他受支持的视频由 QuickPlus 播放。浏览素材时，单击另一个视频即可切换。
+QuickPlus 常驻 macOS 菜单栏。默认优先使用系统的快速查看。系统无法解码的视频或音频，例如部分 VP9 视频、WMA、WavPack 和 MKA 文件，可以交给 QuickPlus 预览。
 
 ## 下载安装
 
@@ -17,7 +17,7 @@ QuickPlus 常驻 macOS 菜单栏。系统能播放的视频默认由原生快速
 
 1. 在[最新发布页](https://github.com/kokojacket/QuickPlus/releases/latest)的 **Assets** 下下载 `.dmg` 文件，打开后把 **QuickPlus** 拖入 **Applications（应用程序）**。
 2. 如果旧版正在运行，请先退出。打开「应用程序」中的 QuickPlus，点击菜单栏的胶片图标。
-3. 选择「设置… → 权限 → 打开辅助功能设置…」，在系统设置中开启 QuickPlus。如果列表中没有 QuickPlus，请点「+」从「应用程序」添加。如系统询问是否允许控制访达，可允许它读取选区。也可以直接选择「打开视频…」播放单个文件。
+3. 选择「设置… → 权限 → 打开辅助功能设置…」，在系统设置中开启 QuickPlus。如果列表中没有 QuickPlus，请点「+」从「应用程序」添加。如系统询问是否允许控制访达，可允许它读取选区。也可以选择「打开视频或音频…」直接播放单个文件。
 
 > **首次打开**：应用采用本地临时签名，未经 Apple 公证，macOS 可能阻止启动。请用[同一发布页](https://github.com/kokojacket/QuickPlus/releases/latest) **Assets** 下的 `SHA256SUMS.txt` 核对安装包的 SHA-256 校验值。确认来源可信后，参考 [Apple 的安全打开说明](https://support.apple.com/zh-cn/102445) 操作。
 
@@ -27,15 +27,23 @@ QuickPlus 常驻 macOS 菜单栏。系统能播放的视频默认由原生快速
 
 | 操作 | 效果 |
 | --- | --- |
-| 在访达选中视频，按空格 | 打开预览，再按空格或 Esc 关闭 |
-| 单击另一个视频或按方向键 | 预览窗口跟随访达选区切换 |
+| 在访达选中视频或音频，按空格 | 打开预览，再按空格或 Esc 关闭 |
+| 单击另一个文件或按方向键 | 预览窗口跟随访达选区切换 |
 | 移动鼠标 | 显示时间轴、音量和倍速控件 |
 | 单击或双击画面 | 暂停或继续、切换全屏 |
-| 点击标题栏的胶片按钮 | 设置循环播放的起点和终点 |
+| 点击标题栏的胶片按钮 | 设置片段循环；有多条音轨或内嵌字幕时可在这里切换 |
 
-在「设置 → 视频预览」中勾选「所有视频均使用增强预览」后，系统原本支持的视频也会用 QuickPlus 打开。全屏或单独打开文件时，方向键按文件名切换同目录的视频。
+在「设置 → 视频与音频预览」中勾选「所有视频均使用增强预览」后，系统原本支持的视频也会用 QuickPlus 打开。全屏或单独打开文件时，方向键按文件名切换同目录的同类文件。
+
+**音频始终优先使用系统预览。** QuickPlus 通过 AVFoundation 判断原生播放能力，并且只有在内置引擎确认能解码音频后才接手。系统版本、封装和编码都会影响结果。增强音频预览显示曲名、艺人（如有）、格式、采样率和时间轴；可以调节音量、倍速和播放位置。音频不会写入视频缩略图。
 
 点击菜单栏的胶片图标，选择「设置…」，即可查看当前版本和构建号。在 QuickPlus 预览窗口中也可按 **⌘,** 打开设置。界面默认跟随系统，可手动选择简体中文、英语或日语，切换后立即生效。选择「跟随系统」即可恢复默认设置。
+
+## 检查更新
+
+在「设置」顶部点「检查更新…」，即可查询 GitHub 上 `kokojacket/QuickPlus` 的最新稳定版。不会在后台自动联网检查。发现新版后，点「下载并打开安装包」，QuickPlus 会核对 Apple 芯片版磁盘映像的 SHA-256，校验通过才交由 macOS 打开。请先退出 QuickPlus，再将新版拖入「应用程序」并确认替换。
+
+SHA-256 只能确认文件与发布记录一致，不能代替发布者签名。当前版本采用临时签名，不会自动覆盖应用、修改权限或绕过系统安全检查。检查失败时可点「GitHub 发布页」手动查看。
 
 ## 缩略图与撤销
 

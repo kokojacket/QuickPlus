@@ -1,4 +1,4 @@
-"NSAppleEventsUsageDescription" = "スペースキーでプレビューするために、Finder で選択したビデオを読み取ります。";
-"NSDownloadsFolderUsageDescription" = "「ダウンロード」で選択したビデオをプレビューし、表示中のビデオに不足しているサムネイルを生成します。";
-"NSDocumentsFolderUsageDescription" = "「書類」で選択したビデオをプレビューし、表示中のビデオに不足しているサムネイルを生成します。";
-"NSDesktopFolderUsageDescription" = "デスクトップで選択したビデオをプレビューし、表示中のビデオに不足しているサムネイルを生成します。";
+"NSAppleEventsUsageDescription" = "スペースキーでプレビューするために、Finder で選択したビデオまたはオーディオを読み取ります。";
+"NSDownloadsFolderUsageDescription" = "「ダウンロード」で選択したビデオまたはオーディオをプレビューし、表示中のビデオに不足しているサムネイルを生成します。";
+"NSDocumentsFolderUsageDescription" = "「書類」で選択したビデオまたはオーディオをプレビューし、表示中のビデオに不足しているサムネイルを生成します。";
+"NSDesktopFolderUsageDescription" = "デスクトップで選択したビデオまたはオーディオをプレビューし、表示中のビデオに不足しているサムネイルを生成します。";

@@ -112,37 +112,44 @@ extension Controller {
       return
     }
     guard now - candidateSince >= 0.045 else { return }
-    candidate = nil
-    observedSelection = url
-    if watchingNative {
-      guard Video().accepts(url), !url.hasDirectoryPath else { return }
-      evaluating = Task { @MainActor in
-        let needs = await Video().needsPreview(url)
-        guard needs, !Task.isCancelled, self.watchingNative, self.observedSelection == url,
-          NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
-          (self.selectedFile(pid) ?? visibleSelection(pid)) == url, self.nativePanelOpen(pid)
-        else { return }
-        self.watchingNative = false
-        self.origin = self.selectedIcon(pid)
+    // Keep the candidate pending while the asynchronous probe runs. Committing
+    // observedSelection early would lose A → B → A during a slow probe.
+    candidateSince = .infinity
+    let wasNative = watchingNative
+    evaluating = Task { @MainActor in
+      defer {
+        if !Task.isCancelled && self.candidate == url { self.candidate = nil }
+      }
+      let route = await PreviewRoute.resolve(url, allVideos: self.allVideos)
+      guard !Task.isCancelled, !self.closing, !self.isFull, !self.pending,
+        self.finder == app, self.watchingNative == wasNative, self.candidate == url,
+        NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+        (self.selectedFile(pid) ?? (wasNative ? visibleSelection(pid) : nil)) == url
+      else { return }
+      self.observedSelection = url
+      if case .native = route {
+        guard !wasNative else { return }
+        // Supported audio always returns to Finder, including in all-videos mode.
+        self.window.close()
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid {
+          self.beginFollowing(app, selection: url, native: true)
+          self.fallback(pid)
+        }
+        return
+      }
+      self.origin = self.selectedIcon(pid)
+      if wasNative {
+        // Keep the native panel alive until a replacement is actually ready.
         guard let panel = self.nativePanel(pid), let button = axValue(panel, "AXCloseButton"),
           AXUIElementPerformAction(button as! AXUIElement, "AXPress" as CFString) == .success
         else {
           self.endFollowing()
           return
         }
+        self.watchingNative = false
         self.directSwitch = true
-        self.show(url)
       }
-    } else if Video().accepts(url), !url.hasDirectoryPath {
-      origin = selectedIcon(pid)
-      show(url)
-    } else {
-      // Leave the Finder selection intact and return the preview to Quick Look.
-      window.close()
-      if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid {
-        beginFollowing(app, selection: url, native: true)
-        fallback(pid)
-      }
+      self.show(url, route: route)
     }
   }
 
@@ -165,13 +172,16 @@ extension Controller {
         at: current.deletingLastPathComponent(), includingPropertiesForKeys: nil,
         options: .skipsHiddenFiles)
     else { return }
-    let videos = files.filter { Video().accepts($0) && !$0.hasDirectoryPath }.sorted {
+    let audio = Audio().accepts(current)
+    let siblings = files.filter {
+      !$0.hasDirectoryPath && (audio ? Audio().accepts($0) : Video().accepts($0))
+    }.sorted {
       $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
     }
-    if let index = videos.firstIndex(where: { $0.path == current.path }),
-      videos.indices.contains(index + direction)
+    if let index = siblings.firstIndex(where: { $0.path == current.path }),
+      siblings.indices.contains(index + direction)
     {
-      show(videos[index + direction])
+      show(siblings[index + direction])
     }
   }
   // Ask only after an explicit click. A count tests Finder automation
@@ -259,12 +269,17 @@ extension Controller {
   }
   func intercept(_ event: CGEvent) -> Bool {
     let key = event.getIntegerValueField(.keyboardEventKeycode)
-    guard key == 49 || (key == 53 && finder != nil && file != nil),
+    guard key == 49 || (key == 53 && (pending || (finder != nil && file != nil))),
       event.getIntegerValueField(.eventSourceUserData) != 782451,
       event.flags.intersection([.maskCommand, .maskControl, .maskAlternate, .maskShift]).isEmpty,
       let app = NSWorkspace.shared.frontmostApplication, app.bundleIdentifier == "com.apple.finder"
     else { return false }
-    if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 || pending { return true }
+    if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 { return true }
+    if pending {
+      evaluating?.cancel()
+      pending = false
+      return true
+    }
     let ax = AXUIElementCreateApplication(app.processIdentifier)
     AXUIElementSetMessagingTimeout(ax, 0.05)
     var focus: CFTypeRef?
@@ -283,7 +298,9 @@ extension Controller {
       return true
     }
     pending = true
-    DispatchQueue.main.async { self.route(app.processIdentifier) }
+    DispatchQueue.main.async {
+      if self.pending { self.route(app.processIdentifier) }
+    }
     return true
   }
   func route(_ pid: pid_t) {
@@ -302,33 +319,28 @@ extension Controller {
       pending = false
       return
     }
-    guard let url = chosen, let provider = providers.first(where: { $0.accepts(url) }),
-      !url.hasDirectoryPath
+    guard let url = chosen, !url.hasDirectoryPath,
+      Video().accepts(url) || Audio().accepts(url)
     else {
       beginFollowing(target, selection: chosen, native: true)
       fallback(pid)
       return
     }
-    let all = allVideos
-    Task { @MainActor in
-      let preview = all ? true : await provider.needsPreview(url)
-      guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else {
-        self.pending = false
-        return
-      }
-      guard preview else {
+    evaluating?.cancel()
+    evaluating = Task { @MainActor in
+      let route = await PreviewRoute.resolve(url, allVideos: self.allVideos)
+      guard !Task.isCancelled, self.pending else { return }
+      self.pending = false
+      guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return }
+      let current = direct != nil ? self.selectedFile(pid) : self.selection()
+      guard current == url else { return }
+      if case .native = route {
         self.beginFollowing(target, selection: url, native: true)
         self.fallback(pid)
-        return
-      }
-      let current = direct != nil ? self.selectedFile(pid) : self.selection()
-      if current == url {
-        self.pending = false
+      } else {
         self.origin = self.selectedIcon(pid)
         self.beginFollowing(target, selection: url, native: false)
-        self.show(url)
-      } else {
-        self.pending = false
+        self.show(url, route: route)
       }
     }
   }

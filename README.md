@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/QuickPlus.png" width="104" alt="QuickPlus"></p>
 <h1 align="center">QuickPlus</h1>
-<p align="center">Press Space in Finder to preview more videos, including VP9 in MP4.</p>
+<p align="center">Press Space in Finder to preview more videos and audio files.</p>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
 <p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/latest"><strong>Download the latest QuickPlus release for Apple Silicon</strong></a></p>
@@ -9,7 +9,7 @@
 
 <p align="center"><a href="https://github.com/kokojacket/QuickPlus/raw/refs/heads/main/docs/media/QuickPlus-Demo.mp4">Download with sound · 20s · 1080p MP4</a></p>
 
-QuickPlus is a macOS menu bar app. It keeps native Quick Look for videos macOS can play and opens other supported videos in a lightweight libmpv window. Click another video to switch without closing the preview.
+QuickPlus is a macOS menu bar app. It prefers native Quick Look and opens unsupported media such as some VP9 videos, WMA, WavPack and MKA files in a lightweight libmpv window.
 
 ## Install
 
@@ -17,7 +17,7 @@ QuickPlus is a macOS menu bar app. It keeps native Quick Look for videos macOS c
 
 1. On the [latest release page](https://github.com/kokojacket/QuickPlus/releases/latest), download the `.dmg` file under **Assets**. Open it and drag **QuickPlus** into **Applications**.
 2. Launch QuickPlus from Applications. Look for the filmstrip icon in the menu bar. Quit any earlier copy first.
-3. Choose **Settings… → Permissions → Open Accessibility…** and enable QuickPlus. If the app is missing, use **+** to add it from Applications. If macOS asks for Automation access to Finder, allow it to read your selection. You can also use **Open Video…** without enabling the shortcut.
+3. Choose **Settings… → Permissions → Open Accessibility…** and enable QuickPlus. If the app is missing, use **+** to add it from Applications. If macOS asks for Automation access to Finder, allow it to read your selection. You can also use **Open Video or Audio…** without enabling the shortcut.
 
 > **First launch:** This build is ad hoc signed and has not been notarized by Apple. macOS may block it. Verify the DMG’s SHA-256 checksum against `SHA256SUMS.txt` under **Assets** on the [same release page](https://github.com/kokojacket/QuickPlus/releases/latest). If you trust the app, follow [Apple’s instructions for opening a downloaded app](https://support.apple.com/en-us/102445).
 
@@ -27,15 +27,23 @@ QuickPlus is a macOS menu bar app. It keeps native Quick Look for videos macOS c
 
 | Action | Result |
 | --- | --- |
-| Select one video and press Space | Open the preview. Press Space again or Esc to close. |
-| Click another video or press an arrow key | Follow the Finder selection in the same enhanced preview window. |
+| Select one audio or video file and press Space | Open the preview. Press Space again or Esc to close. |
+| Click another file or press an arrow key | Follow the Finder selection. |
 | Move the pointer | Reveal the timeline, volume and speed controls. |
 | Click or double-click the picture | Pause or resume, or enter full screen. |
-| Use the filmstrip button | Mark the beginning and end of a section to loop. |
+| Use the filmstrip button | Loop a section, select an audio track or switch embedded subtitles when available. |
 
-In **Settings → Video Preview**, choose **Use QuickPlus for All Videos** to override the default routing. In full screen or when opened outside Finder, arrow keys browse videos in filename order.
+In **Settings → Video & Audio Preview**, choose **Use QuickPlus for All Videos** to override the default routing. In full screen or when opened outside Finder, arrow keys browse files of the same kind in filename order.
+
+**Audio always prefers native preview.** QuickPlus uses AVFoundation as a compatibility check and only takes over after its own decoder confirms an audio stream. Support varies with macOS, container and codec. The audio card shows the track title, artist (when available), format, sample rate, timeline, volume and speed. Audio files never receive custom video thumbnails.
 
 In the menu bar, choose **Settings…** to check the running version and build number. During a QuickPlus preview, press **⌘,** to open the same window. The interface follows macOS by default. Select English, Simplified Chinese or Japanese to switch immediately, or choose **Follow System** to remove the override.
+
+## Check for updates
+
+Choose **Settings → Check for Updates…** to check the latest stable release of `kokojacket/QuickPlus` on GitHub. Nothing is checked in the background. If there's a newer version, choose **Download & Open DMG**. QuickPlus verifies the Apple silicon disk image against the published SHA-256 and asks macOS to open it. Quit QuickPlus before dragging the new app into Applications.
+
+A matching hash verifies the downloaded bytes, not the publisher. This ad hoc signed build does not install updates automatically, alter permissions or bypass macOS security. If a check fails, use the **GitHub Releases** link in Settings.
 
 ## Thumbnails and file metadata
 

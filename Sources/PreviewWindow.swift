@@ -140,8 +140,10 @@ extension Controller {
     let visible = screen.visibleFrame
     let chrome: CGFloat = 44
     let height = min(round(visible.height * 0.936) - chrome, (visible.width * 0.94 - 12) / aspect)
-    let size = NSSize(
-      width: max(398, floor(height * aspect / 2) * 2 + 12), height: round(height) + chrome)
+    let compact = audioOnly || playbackError != nil
+    let size = compact
+      ? NSSize(width: min(678, visible.width * 0.94), height: min(330, visible.height * 0.9))
+      : NSSize(width: max(398, floor(height * aspect / 2) * 2 + 12), height: round(height) + chrome)
     let target = NSRect(
       x: round(visible.midX - size.width / 2), y: ceil(visible.midY - size.height / 2),
       width: size.width, height: size.height)
@@ -152,7 +154,7 @@ extension Controller {
     }
     let opening = !window.isVisible
     let motion =
-      opening && !directSwitch && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+      opening && !compact && !directSwitch && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
       && !window.styleMask.contains(.fullScreen)
     directSwitch = false
     transition += 1
@@ -162,8 +164,7 @@ extension Controller {
       window.setFrame(target, display: false)
       arrange()
       window.contentView?.layoutSubtreeIfNeeded()
-      window.makeKeyAndOrderFront(nil)
-      NSApp.activate(ignoringOtherApps: true)
+      presentWindow(window)
       if motion && player != nil {
         awaitingFrame = true
       } else {

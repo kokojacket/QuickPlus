@@ -9,60 +9,111 @@ extension Controller {
     openButton.isHidden = app.isEmpty
   }
 
-  func show(_ url: URL) {
+  // Finder passes its routing decision; choosing a file explicitly uses
+  // QuickPlus regardless of native support. Never load a prepared file twice.
+  func show(_ url: URL, route: PreviewRoute? = nil, silent: Bool = false) {
+    if case .native? = route { return }
     let previousFrame = window.isVisible ? image.image : nil
     stop()
+    transition &+= 1
+    clearOverlay()
+    awaitingFrame = false
+    animating = false
+    closing = false
     presentedFrame = false
     playbackError = nil
+    playbackDetail = ""
     file = url
+    audioOnly = Audio().accepts(url)
     window.title = url.lastPathComponent
     titleLabel.stringValue = url.lastPathComponent
-    // Allow for the animation completion callback, render tick and audio
-    // startup. Total visible hold at full size is about 0.21 s at 30 fps.
-    firstFrameDelay =
-      directSwitch || window.isVisible || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-      ? 0 : 0.105
-    guard let p = playerCreate(0, 1) else {
-      playbackError = "start"
-      window.title = tr("start")
-      fit(1.5)
-      return
+    updateOpenButton(url)
+    infoCard.isHidden = true
+    lower.isHidden = false
+    upper.isHidden = false
+    lower.alphaValue = audioOnly ? 1 : 0
+    upper.alphaValue = audioOnly ? 1 : 0
+    if case let .audio(prepared)? = route {
+      session = prepared
+    } else {
+      session = PlaybackSession(audioOnly: audioOnly, silent: silent)
+      guard let p = player else { playbackFailed("start"); return }
+      let result = playFile(p, url.path)
+      guard result >= 0 else { playbackFailed("openError", code: result); return }
     }
-    player = p
     waitingForStart = true
     adjust()
-    guard playFile(p, url.path) >= 0 else {
-      playbackError = "openError"
-      window.title = tr("openError")
-      stop()
-      fit(1.5)
-      return
-    }
-    image.image = previousFrame
-    updateOpenButton(url)
+    image.image = audioOnly ? nil : previousFrame
     rotation = 0
     paused = false
     rate = 1
-    lower.alphaValue = 0
-    upper.alphaValue = 0
     arrange()
+    seek.maxValue = 1
     seek.doubleValue = 0
+    seek.isEnabled = false
     pause.image = symbol("pause", 16)
     time.stringValue = "00:00"
-    needsFit = true
+    duration.stringValue = "–:––"
+    needsFit = !audioOnly
     force = true
     tick = 0
-    let t = Timer(timeInterval: 1 / 60, repeats: true) { _ in self.draw() }
+    schedulePlaybackTimer()
+    if audioOnly {
+      updateAudioCard()
+      fit(2)
+      draw()
+    }
+  }
+
+  // A paused or finished video only needs to process input and events.
+  // Keep this low-rate timer alive for seeks, resizes and track changes.
+  func schedulePlaybackTimer() {
+    timer?.invalidate()
+    let id = sessionID
+    let interval = paused ? 0.1 : (audioOnly ? 0.06 : 1 / 60)
+    let t = Timer(timeInterval: interval, repeats: true) { [weak self] timer in
+      guard let self, self.sessionID == id else { timer.invalidate(); return }
+      self.draw()
+    }
     timer = t
     RunLoop.main.add(t, forMode: .common)
   }
+
+  func updateAudioCard() {
+    guard let url = file, let p = player else { return }
+    let title = String(validatingUTF8: audioTitle(p)) ?? ""
+    let artist = String(validatingUTF8: audioArtist(p)) ?? ""
+    let sampleRate = number(p, "audio-params/samplerate")
+    var parts = [artist, url.pathExtension.uppercased()].filter { !$0.isEmpty }
+    if sampleRate > 0 { parts.append(String(format: "%g kHz", sampleRate / 1000)) }
+    infoCard.present(
+      title: title.isEmpty ? url.deletingPathExtension().lastPathComponent : title,
+      subtitle: parts.joined(separator: "  ·  "))
+  }
+
+  func playbackFailed(_ key: String, code: Int32 = 0) {
+    stop()
+    playbackError = key
+    playbackDetail = code < 0 ? String(cString: playerErrorString(code)) : ""
+    lower.isHidden = true
+    upper.isHidden = true
+    refreshPlaybackError()
+    fit(2)
+  }
+
+  func refreshPlaybackError() {
+    guard let key = playbackError else { return }
+    window.title = tr(key)
+    infoCard.present(title: tr(key), subtitle: playbackDetail, error: true)
+  }
+
   func draw() {
-    guard let p = player else { return }
-    if failed(p) != 0 {
-      playbackError = "playError"
-      window.title = tr("playError")
-      stop()
-      fit(1.5)
+    guard let active = session else { return }
+    defer { withExtendedLifetime(active) {} }
+    let p = active.raw
+    let error = failed(p)
+    if error != 0 {
+      playbackFailed("playError", code: error)
       return
     }
     tick += 1
@@ -79,35 +130,47 @@ extension Controller {
         return
       }
     }
+    guard session === active, !closing else { return }
     if animating && image.image != nil {
       drainFrame(p)
       return
     }
-    if waitingForStart && !animating && presentedFrame && !closing {
-      let now = CACurrentMediaTime()
-      if resumeAt == nil { resumeAt = now + firstFrameDelay }
-      if let deadline = resumeAt, now >= deadline {
+    // Video and audio have different readiness signals. A sound file may
+    // never produce a frame, even when it carries embedded cover art.
+    if waitingForStart && !animating && !closing {
+      if audioOnly ? audioReady(p) != 0 : presentedFrame {
         waitingForStart = false
-        resumeAt = nil
+        if audioOnly { updateAudioCard() }
         if setPaused(p, 0) < 0 {
           paused = true
+          schedulePlaybackTimer()
           pause.image = symbol("play", 16)
         }
+      } else if audioOnly && tick > 80 {
+        playbackFailed("openError")
+        return
       }
     }
-    if tick % 6 == 0 {
+    if let target = scrubbing.preview(at: CACurrentMediaTime()) {
+      _ = seekTo(p, target, 0)
+    }
+    if audioOnly || paused || tick % 6 == 0 {
       let pos = number(p, "time-pos")
-      seek.maxValue = max(1, number(p, "duration"))
-      if !seek.cell!.isHighlighted { seek.doubleValue = pos }
-      duration.stringValue = clock(seek.maxValue)
-      time.stringValue = clock(pos)
-      if number(p, "eof-reached") > 0 {
-        if !paused {
-          paused = true
-          pause.image = symbol("play", 16)
-        }
+      let length = number(p, "duration")
+      seek.isEnabled = length > 0
+      seek.maxValue = length > 0 ? length : 1
+      if !scrubbing.active && !seek.isTrackingMouse {
+        seek.doubleValue = pos
+        time.stringValue = clock(pos)
+      }
+      duration.stringValue = length > 0 ? clock(length) : "–:––"
+      if number(p, "eof-reached") > 0 && !paused {
+        paused = true
+        schedulePlaybackTimer()
+        pause.image = symbol("play", 16)
       }
     }
+    guard !audioOnly else { return }
     let size = image.bounds.size
     guard size.width > 1 && size.height > 1 else { return }
     let scale = min(window.backingScaleFactor, 1920 / size.width, 1440 / size.height)

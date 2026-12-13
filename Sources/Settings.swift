@@ -3,6 +3,7 @@ import Cocoa
 @MainActor
 final class SettingsWindow: NSWindow {
   private unowned let owner: Controller
+  private let updates: SettingsUpdates
   private let versionLabel = NSTextField(labelWithString: "")
   private let languages = NSPopUpButton(frame: .zero, pullsDown: false)
   private let allVideos = NSButton(checkboxWithTitle: "", target: nil, action: nil)
@@ -21,13 +22,15 @@ final class SettingsWindow: NSWindow {
 
   init(
     owner: Controller, trusted: @escaping () -> Bool = { AXIsProcessTrusted() },
+    updateClient: UpdateClient = UpdateClient(),
     openPane: @escaping (URL) -> Bool = { NSWorkspace.shared.open($0) }
   ) {
     self.owner = owner
+    self.updates = SettingsUpdates(client: updateClient, open: openPane)
     self.trusted = trusted
     self.openPane = openPane
     super.init(
-      contentRect: NSRect(x: 0, y: 0, width: 524, height: 596),
+      contentRect: NSRect(x: 0, y: 0, width: 524, height: 636),
       styleMask: [.titled, .closable], backing: .buffered, defer: false)
     isReleasedWhenClosed = false
     collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
@@ -36,8 +39,9 @@ final class SettingsWindow: NSWindow {
     // One compact, fixed-width pane. The layout is anchored from the top;
     // descriptive text has a second line available in every supported locale.
     func place(_ view: NSView, _ x: CGFloat, _ top: CGFloat, _ width: CGFloat, _ height: CGFloat) {
+      let offset: CGFloat = top >= 81 ? 40 : 0
       view.frame = NSRect(
-        x: x, y: content.bounds.height - top - height, width: width, height: height)
+        x: x, y: content.bounds.height - top - offset - height, width: width, height: height)
       content.addSubview(view)
     }
     func separator(_ top: CGFloat) {
@@ -72,7 +76,13 @@ final class SettingsWindow: NSWindow {
     place(name, 91, 17, 400, 26)
     versionLabel.isSelectable = true
     versionLabel.textColor = .secondaryLabelColor
-    place(versionLabel, 91, 44, 402, 20)
+    place(versionLabel, 91, 44, 208, 20)
+    place(updates.action, 298, 16, 205, 33)
+    place(updates.releaseLink, 303, 49, 194, 22)
+    place(updates.message, 28, 76, 468, 36)
+    NotificationCenter.default.addObserver(
+      updates, selector: #selector(SettingsUpdates.cancel), name: NSWindow.willCloseNotification,
+      object: self)
 
     label("language", 88, 245)
     languages.target = self
@@ -137,6 +147,7 @@ final class SettingsWindow: NSWindow {
 
   func refresh() {
     title = tr("settingsTitle")
+    updates.refresh()
     let info = Bundle.main.infoDictionary
     versionLabel.stringValue = String(
       format: tr("version"), info?["CFBundleShortVersionString"] as? String ?? "–",
@@ -293,7 +304,7 @@ extension Controller {
       button.toolTip = hint
       button.setAccessibilityLabel(hint)
     }
-    if let error = playbackError { window.title = tr(error) }
+    refreshPlaybackError()
     if let file {
       updateOpenButton(file)
       arrange()

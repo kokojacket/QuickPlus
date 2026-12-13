@@ -1,4 +1,4 @@
 "NSAppleEventsUsageDescription" = "QuickPlus reads the selected file in Finder so you can preview it with the space bar.";
-"NSDownloadsFolderUsageDescription" = "Preview selected videos and generate missing thumbnails for visible files in Downloads.";
-"NSDocumentsFolderUsageDescription" = "Preview selected videos and generate missing thumbnails for visible files in Documents.";
-"NSDesktopFolderUsageDescription" = "Preview selected videos and generate missing thumbnails for visible files on your desktop.";
+"NSDownloadsFolderUsageDescription" = "Preview selected video and audio files and generate missing thumbnails for visible files in Downloads.";
+"NSDocumentsFolderUsageDescription" = "Preview selected video and audio files and generate missing thumbnails for visible files in Documents.";
+"NSDesktopFolderUsageDescription" = "Preview selected video and audio files and generate missing thumbnails for visible files on your desktop.";
