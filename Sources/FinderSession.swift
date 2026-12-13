@@ -1,5 +1,9 @@
 import Cocoa
 
+enum FinderAccessState: String {
+  case unknown = "notChecked", allowed = "authorized", denied = "denied", unavailable = "unavailable"
+}
+
 extension Controller {
   func selectedIcon(_ pid: pid_t) -> CGPoint? {
     func attribute(_ item: AXUIElement, _ name: String) -> CFTypeRef? {
@@ -170,13 +174,21 @@ extension Controller {
       show(videos[index + direction])
     }
   }
-  @objc func enable() {
-    if !AXIsProcessTrusted() {
-      let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-      _ = AXIsProcessTrustedWithOptions(options)
+  // Ask only after an explicit click. A count tests Finder automation
+  // without importing the name or contents of any selected file.
+  func checkFinderAccess() {
+    var error: NSDictionary?
+    _ = NSAppleScript(source: "tell application \"Finder\" to count selection")?
+      .executeAndReturnError(&error)
+    updateFinderAccess(error)
+  }
+  private func updateFinderAccess(_ error: NSDictionary?) {
+    if error == nil {
+      finderAccess = .allowed
+    } else if error?["NSAppleScriptErrorNumber"] as? Int == -1743 {
+      finderAccess = .denied
     } else {
-      setupTap()
-      _ = selection()
+      finderAccess = .unavailable
     }
   }
   // Finder exposes a file-reference URL on the name cell in list view.
@@ -222,10 +234,7 @@ extension Controller {
       """
     var error: NSDictionary?
     let name = NSAppleScript(source: source)?.executeAndReturnError(&error).stringValue
-    if error?["NSAppleScriptErrorNumber"] as? Int == -1743 {
-      permission.title = tr("automation")
-      return nil
-    }
+    updateFinderAccess(error)
     guard let name, !name.isEmpty else { return nil }
     return URL(fileURLWithPath: name)
   }
@@ -247,7 +256,6 @@ extension Controller {
     tap = port
     CFRunLoopAddSource(
       CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
-    permission.title = tr("check")
   }
   func intercept(_ event: CGEvent) -> Bool {
     let key = event.getIntegerValueField(.keyboardEventKeycode)

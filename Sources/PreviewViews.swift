@@ -70,6 +70,15 @@ final class Track: NSSlider {
 
 final class PreviewWindow: NSWindow {
   override var canBecomeKey: Bool { true }
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+      event.charactersIgnoringModifiers == ","
+    {
+      controller.showSettings()
+      return true
+    }
+    return super.performKeyEquivalent(with: event)
+  }
   override func keyDown(with event: NSEvent) {
     switch event.keyCode {
     case 49, 53: if !event.isARepeat { controller.dismiss() }

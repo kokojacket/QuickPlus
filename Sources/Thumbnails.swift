@@ -97,7 +97,11 @@ func forkHash(_ url: URL) -> String? {
   return Data(SHA256.hash(data: data)).base64EncodedString()
 }
 func safeIconTarget(_ url: URL) -> Bool {
-  guard forkHash(url) == "" else { return false }
+  // Only check existence here. Reading large custom icons just to skip them
+  // wastes I/O. Undo still verifies the full content digest.
+  guard getxattr(url.path, "com.apple.ResourceFork", nil, 0, 0, XATTR_NOFOLLOW) < 0,
+    errno == ENOATTR
+  else { return false }
   var info = [UInt8](repeating: 0, count: 32)
   let n = getxattr(url.path, "com.apple.FinderInfo", &info, 32, 0, XATTR_NOFOLLOW)
   return n < 0 ? errno == ENOATTR : n == 32 && info[8] & 4 == 0
@@ -200,7 +204,8 @@ func updateCover(_ image: NSImage?, at url: URL, expected: VideoStamp) -> Bool {
   var before = stat()
   var after = stat()
   guard fstat(fd, &before) == 0, before.st_ino == expected.inode, before.st_dev == expected.disk,
-    VideoStamp(url) == expected, NSWorkspace.shared.setIcon(image, forFile: url.path, options: [])
+    VideoStamp(url) == expected, image == nil || safeIconTarget(url),
+    NSWorkspace.shared.setIcon(image, forFile: url.path, options: [])
   else { return false }
   if image == nil { removeEmptyMap(fd) }
   if fstat(fd, &after) == 0, before.st_size == after.st_size {

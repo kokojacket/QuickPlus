@@ -1,6 +1,10 @@
 import Cocoa
 
 final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
+  var settings: SettingsWindow?
+  var finderAccess: FinderAccessState = .unknown
+  var playbackError: String?
+  var localizedButtons: [(NSButton, String)] = []
   var covers: Covers!
   var status: NSStatusItem!
   var tap: CFMachPort?
@@ -31,8 +35,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   let volume = Track(value: 100, minValue: 0, maxValue: 100, target: nil, action: nil)
   let pause = NSButton(title: tr("pause"), target: nil, action: nil)
   let time = NSTextField(labelWithString: "00:00")
-  let permission = NSMenuItem(title: tr("enable"), action: #selector(enable), keyEquivalent: "")
-  var allVideos: Bool { UserDefaults.standard.bool(forKey: "allVideos") }
+  var allVideos: Bool {
+    get { UserDefaults.standard.bool(forKey: "allVideos") }
+    set { UserDefaults.standard.set(newValue, forKey: "allVideos") }
+  }
   let root = Surface()
   let titleLabel = NSTextField(labelWithString: "")
   let duration = NSTextField(labelWithString: "00:00")
@@ -54,7 +60,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     forwardText = NSTextField(labelWithString: "15")
   var isFull: Bool { window.styleMask.contains(.fullScreen) }
   func button(
-    _ b: NSButton, _ parent: NSView, _ icon: String, _ action: Selector, _ hint: String,
+    _ b: NSButton, _ parent: NSView, _ icon: String, _ action: Selector, _ hintKey: String,
     _ size: CGFloat = 18
   ) {
     b.title = ""
@@ -65,6 +71,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     b.contentTintColor = parent === header ? NSColor.labelColor.withAlphaComponent(0.8) : .white
     b.target = self
     b.action = action
+    localizedButtons.append((b, hintKey))
+    let hint = tr(hintKey)
     b.toolTip = hint
     b.setAccessibilityLabel(hint)
     parent.addSubview(b)
@@ -92,8 +100,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     image.layer?.backgroundColor = NSColor.black.cgColor
     image.imageScaling = .scaleProportionallyUpOrDown
     root.addSubview(header)
-    button(dismissButton, header, "x", #selector(doClose), tr("close"), 12)
-    button(fullscreen, header, "maximize-2", #selector(full), tr("full"), 9)
+    button(dismissButton, header, "x", #selector(doClose), "close", 12)
+    button(fullscreen, header, "maximize-2", #selector(full), "full", 9)
     for item in [dismissButton, fullscreen] {
       item.wantsLayer = true
       item.layer?.backgroundColor = NSColor(white: 0.22, alpha: 1).cgColor
@@ -105,9 +113,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     titleLabel.lineBreakMode = .byTruncatingMiddle
     titleLabel.maximumNumberOfLines = 1
     header.addSubview(titleLabel)
-    button(clips, header, "film", #selector(loopMenu), tr("loop"), 16)
-    button(rotate, header, "rotate-ccw-square", #selector(turn), tr("rotate"), 16)
-    button(share, header, "share", #selector(shareFile), tr("share"), 16)
+    button(clips, header, "film", #selector(loopMenu), "loop", 16)
+    button(rotate, header, "rotate-ccw-square", #selector(turn), "rotate", 16)
+    button(share, header, "share", #selector(shareFile), "share", 16)
     openButton.target = self
     openButton.action = #selector(openDefault)
     openButton.refusesFirstResponder = true
@@ -132,9 +140,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       view.alphaValue = 0
       root.addSubview(view)
     }
-    button(pause, lower, "pause", #selector(toggle), tr("playPause"), 16)
-    button(back, lower, "rotate-ccw", #selector(jump(_:)), tr("back"), 19)
-    button(forward, lower, "rotate-cw", #selector(jump(_:)), tr("next"), 19)
+    button(pause, lower, "pause", #selector(toggle), "playPause", 16)
+    button(back, lower, "rotate-ccw", #selector(jump(_:)), "back", 19)
+    button(forward, lower, "rotate-cw", #selector(jump(_:)), "next", 19)
     for (button, label) in [(back, backText), (forward, forwardText)] {
       label.font = .systemFont(ofSize: 8, weight: .medium)
       label.alignment = .center
@@ -142,8 +150,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       label.isEnabled = false
       button.addSubview(label)
     }
-    button(speed, lower, "gauge", #selector(speedMenu), tr("speed"), 19)
-    button(audio, upper, "volume-2", #selector(mute), tr("mute"), 18)
+    button(speed, lower, "gauge", #selector(speedMenu), "speed", 19)
+    button(audio, upper, "volume-2", #selector(mute), "mute", 18)
     for label in [time, duration] {
       label.alignment = .center
       label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
@@ -308,16 +316,21 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     status.button?.toolTip = "QuickPlus"
     let menu = NSMenu()
     status.menu = menu
-    menu.addItem(permission)
-    let all = menu.addItem(
-      withTitle: tr("all"), action: #selector(toggleAll), keyEquivalent: "")
-    all.state = allVideos ? .on : .off
+    @discardableResult
+    func item(_ key: String, _ action: Selector, _ shortcut: String = "") -> NSMenuItem {
+      let entry = menu.addItem(withTitle: tr(key), action: action, keyEquivalent: shortcut)
+      entry.representedObject = key
+      return entry
+    }
     covers = Covers()
-    covers.start(menu: menu)
-    menu.addItem(withTitle: tr("open"), action: #selector(choose), keyEquivalent: "o")
+    covers.start()
+    covers.onChange = { [weak self] in self?.refreshThumbnailStatus() }
+    item("open", #selector(choose), "o")
+    item("settings", #selector(showSettings), ",")
     menu.addItem(.separator())
-    menu.addItem(withTitle: tr("quit"), action: #selector(quit), keyEquivalent: "q")
+    item("quit", #selector(quit), "q")
     for item in menu.items where item.target == nil { item.target = self }
+    refreshThumbnailStatus()
     window.isReleasedWhenClosed = false
     window.delegate = self
     window.minSize = NSSize(width: 300, height: 180)
@@ -331,10 +344,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   @objc func quit() {
     stop()
     NSApp.terminate(nil)
-  }
-  @objc func toggleAll(_ sender: NSMenuItem) {
-    UserDefaults.standard.set(!allVideos, forKey: "allVideos")
-    sender.state = allVideos ? .on : .off
   }
   @objc func choose() {
     NSApp.activate(ignoringOtherApps: true)

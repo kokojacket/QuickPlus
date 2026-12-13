@@ -4,8 +4,8 @@
 <key>CFBundleName</key><string>QuickPlus</string>
 <key>CFBundleIdentifier</key><string>io.github.kokojacket.QuickPlus</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>7</string>
-<key>CFBundleShortVersionString</key><string>0.7.0</string>
+<key>CFBundleVersion</key><string>13</string>
+<key>CFBundleShortVersionString</key><string>0.8.4</string>
 <key>LSUIElement</key><true/>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleIconFile</key><string>QuickPlus.icns</string>

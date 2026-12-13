@@ -1,10 +1,19 @@
 import Cocoa
 
 extension Controller {
+  func updateOpenButton(_ url: URL) {
+    let app =
+      NSWorkspace.shared.urlForApplication(toOpen: url)?.deletingPathExtension().lastPathComponent
+      ?? ""
+    openButton.title = String(format: tr("openWith"), app)
+    openButton.isHidden = app.isEmpty
+  }
+
   func show(_ url: URL) {
     let previousFrame = window.isVisible ? image.image : nil
     stop()
     presentedFrame = false
+    playbackError = nil
     file = url
     window.title = url.lastPathComponent
     titleLabel.stringValue = url.lastPathComponent
@@ -14,6 +23,7 @@ extension Controller {
       directSwitch || window.isVisible || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
       ? 0 : 0.105
     guard let p = playerCreate(0, 1) else {
+      playbackError = "start"
       window.title = tr("start")
       fit(1.5)
       return
@@ -22,17 +32,14 @@ extension Controller {
     waitingForStart = true
     adjust()
     guard playFile(p, url.path) >= 0 else {
+      playbackError = "openError"
       window.title = tr("openError")
       stop()
       fit(1.5)
       return
     }
     image.image = previousFrame
-    let app =
-      NSWorkspace.shared.urlForApplication(toOpen: url)?.deletingPathExtension().lastPathComponent
-      ?? ""
-    openButton.title = String(format: tr("openWith"), app)
-    openButton.isHidden = app.isEmpty
+    updateOpenButton(url)
     rotation = 0
     paused = false
     rate = 1
@@ -52,6 +59,7 @@ extension Controller {
   func draw() {
     guard let p = player else { return }
     if failed(p) != 0 {
+      playbackError = "playError"
       window.title = tr("playError")
       stop()
       fit(1.5)
