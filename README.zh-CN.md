@@ -5,9 +5,9 @@
 
 <p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-0.7.0-arm64.dmg"><strong>下载 QuickPlus 0.7.0 · Apple 芯片版</strong></a> · <a href="https://github.com/kokojacket/QuickPlus/releases/latest">更新说明和校验值</a></p>
 
-<p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-Demo.mp4"><img width="748" alt="在访达中用空格打开 VP9 视频，单击或按方向键切换画面" src="docs/images/finder-preview.gif"></a></p>
+<p align="center"><a href="https://github.com/kokojacket/QuickPlus/raw/refs/heads/main/docs/media/QuickPlus-Demo.mp4"><img width="960" alt="在访达中用空格打开 VP9 视频，单击或按方向键切换画面" src="docs/media/QuickPlus-Demo.webp"></a></p>
 
-<p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-Demo.mp4">下载完整演示 · 20 秒 · 1080p MP4 · 中英双语</a></p>
+<p align="center"><a href="https://github.com/kokojacket/QuickPlus/raw/refs/heads/main/docs/media/QuickPlus-Demo.mp4">下载有声版 · 20 秒 · 1080p MP4</a></p>
 
 QuickPlus 常驻 macOS 菜单栏。系统能播放的视频默认由原生快速查看打开，其他受支持的视频由 QuickPlus 播放。浏览素材时，单击另一个视频即可切换。
 
