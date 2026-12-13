@@ -3,7 +3,7 @@
 <p align="center">Press Space in Finder to preview more videos, including VP9 in MP4.</p>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-<p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-0.7.0-arm64.dmg"><strong>Download QuickPlus 0.7.0 for Apple Silicon</strong></a> · <a href="https://github.com/kokojacket/QuickPlus/releases/latest">Release notes &amp; checksums</a></p>
+<p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/latest"><strong>Download the latest QuickPlus release for Apple Silicon</strong></a></p>
 
 <p align="center"><a href="https://github.com/kokojacket/QuickPlus/raw/refs/heads/main/docs/media/QuickPlus-Demo.mp4"><img width="960" alt="QuickPlus switches between portrait and square VP9 videos in Finder" src="docs/media/QuickPlus-Demo.webp"></a></p>
 
@@ -15,11 +15,11 @@ QuickPlus is a macOS menu bar app. It keeps native Quick Look for videos macOS c
 
 **Apple Silicon · macOS 14 or later · English, Simplified Chinese and Japanese.** Tested on macOS 27.0.1. The DMG includes the playback libraries. No compiler, Homebrew or separate media player is required.
 
-1. [Download the DMG](https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-0.7.0-arm64.dmg), open it and drag **QuickPlus** into **Applications**.
+1. On the [latest release page](https://github.com/kokojacket/QuickPlus/releases/latest), download the `.dmg` file under **Assets**. Open it and drag **QuickPlus** into **Applications**.
 2. Launch QuickPlus from Applications. Look for the filmstrip icon in the menu bar. Quit any earlier copy first.
 3. Choose **Settings… → Permissions → Open Accessibility…** and enable QuickPlus. If the app is missing, use **+** to add it from Applications. If macOS asks for Automation access to Finder, allow it to read your selection. You can also use **Open Video…** without enabling the shortcut.
 
-> **First launch:** This build is ad hoc signed and has not been notarized by Apple. macOS may block it. Verify the download against the [published SHA-256 checksums](https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/SHA256SUMS.txt). If you trust the app, follow [Apple’s instructions for opening a downloaded app](https://support.apple.com/en-us/102445).
+> **First launch:** This build is ad hoc signed and has not been notarized by Apple. macOS may block it. Verify the DMG’s SHA-256 checksum against `SHA256SUMS.txt` under **Assets** on the [same release page](https://github.com/kokojacket/QuickPlus/releases/latest). If you trust the app, follow [Apple’s instructions for opening a downloaded app](https://support.apple.com/en-us/102445).
 
 ## Browse and play
 

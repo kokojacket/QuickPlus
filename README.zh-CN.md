@@ -3,7 +3,7 @@
 <p align="center">在访达里按空格，预览更多视频，包括 VP9 编码的 MP4。</p>
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-<p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-0.7.0-arm64.dmg"><strong>下载 QuickPlus 0.7.0 · Apple 芯片版</strong></a> · <a href="https://github.com/kokojacket/QuickPlus/releases/latest">更新说明和校验值</a></p>
+<p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/latest"><strong>下载最新版 QuickPlus · Apple 芯片版</strong></a></p>
 
 <p align="center"><a href="https://github.com/kokojacket/QuickPlus/raw/refs/heads/main/docs/media/QuickPlus-Demo.mp4"><img width="960" alt="在访达中用空格打开 VP9 视频，单击或按方向键切换画面" src="docs/media/QuickPlus-Demo.webp"></a></p>
 
@@ -15,11 +15,11 @@ QuickPlus 常驻 macOS 菜单栏。系统能播放的视频默认由原生快速
 
 **适用于 Apple 芯片 Mac，系统要求 macOS 14 或更高版本。** 已在 macOS 27.0.1 测试。安装包内置播放库，无需编译，也无需安装 Homebrew 或其他播放器。
 
-1. [下载 DMG](https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-0.7.0-arm64.dmg)，打开后把 **QuickPlus** 拖入 **Applications（应用程序）**。
+1. 在[最新发布页](https://github.com/kokojacket/QuickPlus/releases/latest)的 **Assets** 下下载 `.dmg` 文件，打开后把 **QuickPlus** 拖入 **Applications（应用程序）**。
 2. 如果旧版正在运行，请先退出。打开「应用程序」中的 QuickPlus，点击菜单栏的胶片图标。
 3. 选择「设置… → 权限 → 打开辅助功能设置…」，在系统设置中开启 QuickPlus。如果列表中没有 QuickPlus，请点「+」从「应用程序」添加。如系统询问是否允许控制访达，可允许它读取选区。也可以直接选择「打开视频…」播放单个文件。
 
-> **首次打开**：应用采用本地临时签名，未经 Apple 公证，macOS 可能阻止启动。请先核对 [SHA-256 校验值](https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/SHA256SUMS.txt)。确认来源可信后，参考 [Apple 的安全打开说明](https://support.apple.com/zh-cn/102445) 操作。
+> **首次打开**：应用采用本地临时签名，未经 Apple 公证，macOS 可能阻止启动。请用[同一发布页](https://github.com/kokojacket/QuickPlus/releases/latest) **Assets** 下的 `SHA256SUMS.txt` 核对安装包的 SHA-256 校验值。确认来源可信后，参考 [Apple 的安全打开说明](https://support.apple.com/zh-cn/102445) 操作。
 
 ## 快捷操作
 
