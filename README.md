@@ -5,7 +5,9 @@
 
 <p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-0.7.0-arm64.dmg"><strong>Download QuickPlus 0.7.0 for Apple Silicon</strong></a> · <a href="https://github.com/kokojacket/QuickPlus/releases/latest">Release notes &amp; checksums</a></p>
 
-![QuickPlus previewing Valley Express, a VP9 video, with playback controls visible](docs/images/preview-en.jpg)
+<p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-Demo.mp4"><img width="748" alt="QuickPlus switches between portrait and square VP9 videos in Finder" src="docs/images/finder-preview.gif"></a></p>
+
+<p align="center"><a href="https://github.com/kokojacket/QuickPlus/releases/download/v0.7.0/QuickPlus-Demo.mp4">Download the 20-second demo · 1080p MP4 · English &amp; 简体中文</a></p>
 
 QuickPlus is a macOS menu bar app. It keeps native Quick Look for videos macOS can play and opens other supported videos in a lightweight libmpv window. Click another video to switch without closing the preview.
 
@@ -22,6 +24,8 @@ QuickPlus is a macOS menu bar app. It keeps native Quick Look for videos macOS c
 <img src="docs/images/menu-en.png" alt="QuickPlus menu with Finder preview and thumbnail settings" width="337">
 
 ## Browse and play
+
+![QuickPlus previewing Valley Express, a VP9 video, with playback controls visible](docs/images/preview-en.jpg)
 
 | Action | Result |
 | --- | --- |
