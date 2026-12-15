@@ -31,6 +31,12 @@
 "version" = "バージョン %@（ビルド %@）";
 "language" = "表示言語";
 "systemLanguage" = "システムに合わせる";
+"launchAtLogin" = "ログイン時に開く";
+"openLoginItems" = "ログイン項目を開く…";
+"loginApproval" = "承認が必要です";
+"loginEnableFailed" = "有効にできません";
+"loginDisableFailed" = "無効にできません";
+"loginUnknown" = "状態不明";
 "permissions" = "権限";
 "accessibility" = "アクセシビリティ";
 "finderAccess" = "Finder の操作";

@@ -31,6 +31,12 @@
 "version" = "Version %@ (Build %@)";
 "language" = "Language";
 "systemLanguage" = "Follow System";
+"launchAtLogin" = "Open at Login";
+"openLoginItems" = "Open Login Items…";
+"loginApproval" = "Needs approval";
+"loginEnableFailed" = "Can’t enable";
+"loginDisableFailed" = "Can’t disable";
+"loginUnknown" = "Status unknown";
 "permissions" = "Permissions";
 "accessibility" = "Accessibility";
 "finderAccess" = "Finder Automation";

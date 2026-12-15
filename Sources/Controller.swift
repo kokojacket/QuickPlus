@@ -335,6 +335,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       : String(format: "%02d:%02d", n / 60, n % 60)
   }
   func applicationDidFinishLaunching(_ notification: Notification) {
+    LoginItemService.system.applyDefaultIfNeeded(at: Bundle.main.bundleURL)
     status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     status.button?.image = symbol("film", 18)
     status.button?.toolTip = "QuickPlus"

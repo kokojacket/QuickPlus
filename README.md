@@ -19,6 +19,8 @@ QuickPlus is a macOS menu bar app. It prefers native Quick Look and opens unsupp
 2. Launch QuickPlus from Applications. Look for the filmstrip icon in the menu bar. Quit any earlier copy first.
 3. Choose **Settings… → Permissions → Open Accessibility…** and enable QuickPlus. If the app is missing, use **+** to add it from Applications. If macOS asks for Automation access to Finder, allow it to read your selection. You can also use **Open Video or Audio…** without enabling the shortcut.
 
+**Open at Login is on by default.** On first launch from Applications, including the first upgrade from a version without this option, QuickPlus requests registration once. To turn it off, uncheck **Settings → Open at Login**. It won't be turned back on at launch or after an update. If macOS requires approval, choose **Open Login Items…** in Settings.
+
 > **First launch:** This build is ad hoc signed and has not been notarized by Apple. macOS may block it. Verify the DMG’s SHA-256 checksum against `SHA256SUMS.txt` under **Assets** on the [same release page](https://github.com/kokojacket/QuickPlus/releases/latest). If you trust the app, follow [Apple’s instructions for opening a downloaded app](https://support.apple.com/en-us/102445).
 
 ## Browse and play

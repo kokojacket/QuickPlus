@@ -14,7 +14,7 @@ cd QuickPlus
 open .build/QuickPlus.app
 ```
 
-To build with the release runtime, extract [MediaSources](https://github.com/kokojacket/QuickPlus/releases/download/v0.9.0/QuickPlus-0.9.0-MediaSources.tar.gz), follow its README, then set `MPV_FRAMEWORKS` to the absolute path of `MediaSources/prefix/lib` and `MEDIA_NOTICES` to `MediaSources/Notices` before running the commands above. The archive includes the original tarballs and checksums for the [build recipe](Scripts/Release/build-media.sh). Use a fresh source directory for each build.
+To build with the release runtime, extract [MediaSources](https://github.com/kokojacket/QuickPlus/releases/download/v0.9.1/QuickPlus-0.9.1-MediaSources.tar.gz), follow its README, then set `MPV_FRAMEWORKS` to the absolute path of `MediaSources/prefix/lib` and `MEDIA_NOTICES` to `MediaSources/Notices` before running the commands above. The archive includes the original tarballs and checksums for the [build recipe](Scripts/Release/build-media.sh). Use a fresh source directory for each build.
 
 The app is ad hoc signed. Rebuilding may require granting Accessibility access again. To create the drag-and-drop disk image after building the release variant, use dmgbuild 1.6.5 from the repository root:
 
@@ -49,6 +49,13 @@ a disposable bundle identifier and silent output; it never enables Finder
 integration or opens a visible preview. Routing expectations for optional
 codecs can vary on other macOS releases. The tests cannot verify physical
 audio output or Finder's actual preview choice.
+
+Run `bash Tests/LoginItem/run.sh` after building to test first-run registration,
+opt-out, approval, errors and the Settings controls with a simulated service.
+The test never changes macOS login items. For a read-only check, run
+`/Applications/QuickPlus.app/Contents/MacOS/QuickPlus --login-item-status`.
+Only copies installed in /Applications or ~/Applications request automatic
+registration. A login item is never added by the diagnostic or media test.
 
 Run `bash Tests/Updates/run.sh` after building to test update policy and the
 offscreen Settings button with simulated transport and an intercepted open

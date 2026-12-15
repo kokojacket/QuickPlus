@@ -4,6 +4,7 @@ import Cocoa
 final class SettingsWindow: NSWindow {
   private unowned let owner: Controller
   private let updates: SettingsUpdates
+  private let login: SettingsLoginItem
   private let versionLabel = NSTextField(labelWithString: "")
   private let languages = NSPopUpButton(frame: .zero, pullsDown: false)
   private let allVideos = NSButton(checkboxWithTitle: "", target: nil, action: nil)
@@ -23,14 +24,16 @@ final class SettingsWindow: NSWindow {
   init(
     owner: Controller, trusted: @escaping () -> Bool = { AXIsProcessTrusted() },
     updateClient: UpdateClient = UpdateClient(),
+    loginService: LoginItemService = .system,
     openPane: @escaping (URL) -> Bool = { NSWorkspace.shared.open($0) }
   ) {
     self.owner = owner
     self.updates = SettingsUpdates(client: updateClient, open: openPane)
+    self.login = SettingsLoginItem(service: loginService)
     self.trusted = trusted
     self.openPane = openPane
     super.init(
-      contentRect: NSRect(x: 0, y: 0, width: 524, height: 636),
+      contentRect: NSRect(x: 0, y: 0, width: 524, height: 668),
       styleMask: [.titled, .closable], backing: .buffered, defer: false)
     isReleasedWhenClosed = false
     collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
@@ -38,8 +41,8 @@ final class SettingsWindow: NSWindow {
     let content = contentView!
     // One compact, fixed-width pane. The layout is anchored from the top;
     // descriptive text has a second line available in every supported locale.
+    var offset: CGFloat = 0
     func place(_ view: NSView, _ x: CGFloat, _ top: CGFloat, _ width: CGFloat, _ height: CGFloat) {
-      let offset: CGFloat = top >= 81 ? 40 : 0
       view.frame = NSRect(
         x: x, y: content.bounds.height - top - offset - height, width: width, height: height)
       content.addSubview(view)
@@ -84,6 +87,7 @@ final class SettingsWindow: NSWindow {
       updates, selector: #selector(SettingsUpdates.cancel), name: NSWindow.willCloseNotification,
       object: self)
 
+    offset += 40  // Update message
     label("language", 88, 245)
     languages.target = self
     languages.action = #selector(selectLanguage(_:))
@@ -92,6 +96,10 @@ final class SettingsWindow: NSWindow {
       languages.lastItem?.representedObject = language.rawValue
     }
     place(languages, 282, 81, 220, 32)
+    place(login.toggle, 26, 119, 158, 22)
+    place(login.message, 187, 121, 110, 19)
+    place(login.settings, 298, 113, 205, 33)
+    offset += 32  // Login item
     separator(124)
 
     label("permissions", 140, heading: true)
@@ -186,6 +194,7 @@ final class SettingsWindow: NSWindow {
   }
 
   @objc func refreshAccess() {
+    login.refresh()
     let granted = trusted()
     accessStatus.stringValue = tr(granted ? "authorized" : "denied")
     accessStatus.textColor = granted ? .systemGreen : .secondaryLabelColor

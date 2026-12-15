@@ -1,5 +1,11 @@
 import Cocoa
 
+// Read-only diagnostic: no application launch, registration, or Finder integration.
+if CommandLine.arguments.dropFirst().first == "--login-item-status" {
+  print(LoginItemService.system.statusName)
+  exit(0)
+}
+
 if CommandLine.arguments.dropFirst().first == "--test" {
   var bad = 0
   for path in CommandLine.arguments.dropFirst(2) {

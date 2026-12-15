@@ -31,6 +31,12 @@
 "version" = "版本 %@（构建号 %@）";
 "language" = "界面语言";
 "systemLanguage" = "跟随系统";
+"launchAtLogin" = "登录时自动启动";
+"openLoginItems" = "打开登录项…";
+"loginApproval" = "需系统批准";
+"loginEnableFailed" = "无法开启";
+"loginDisableFailed" = "无法关闭";
+"loginUnknown" = "状态未知";
 "permissions" = "权限";
 "accessibility" = "辅助功能";
 "finderAccess" = "访达自动化";
